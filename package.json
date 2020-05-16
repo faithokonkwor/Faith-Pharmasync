@@ -1,0 +1,14 @@
+{
+  "name": "pharmasync",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack pharmacy inventory and sales management system",
+  "scripts": {
+    "dev": "concurrently \"npm run dev --prefix backend\" \"npm start --prefix frontend\"",
+    "test": "npm test --prefix backend",
+    "lint": "npm run lint --prefix backend && npm run lint --prefix frontend"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
