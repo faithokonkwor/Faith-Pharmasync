@@ -1,0 +1,37 @@
+require('dotenv').config();
+const express = require('express');
+const cors = require('cors');
+const helmet = require('helmet');
+const compression = require('compression');
+const mongoSanitize = require('express-mongo-sanitize');
+const rateLimit = require('express-rate-limit');
+const swaggerUi = require('swagger-ui-express');
+const swaggerSpec = require('./config/swagger');
+const { notFound, errorHandler } = require('./middlewares/errorMiddleware');
+
+const app = express();
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000', credentials: true }));
+app.use(rateLimit({ windowMs: 15 * 60 * 1000, max: 500 }));
+app.use(express.json({ limit: '2mb' }));
+app.use(express.urlencoded({ extended: true }));
+app.use(mongoSanitize());
+app.use(compression());
+app.use('/uploads', express.static('uploads'));
+app.use(express.static('public'));
+app.get('/health', (_req, res) => res.json({ status: 'ok', service: 'pharmasync-api' }));
+app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec));
+app.use('/api/auth', require('./routes/authRoutes'));
+app.use('/api/medicines', require('./routes/medicineRoutes'));
+app.use('/api/inventory', require('./routes/inventoryRoutes'));
+app.use('/api/suppliers', require('./routes/supplierRoutes'));
+app.use('/api/sales', require('./routes/saleRoutes'));
+app.use('/api/reports', require('./routes/reportRoutes'));
+app.use('/api/users', require('./routes/userRoutes'));
+app.get('*', (req, res, next) => {
+  if (req.path.startsWith('/api')) return next();
+  return res.sendFile(require('path').join(process.cwd(), 'public', 'index.html'), (err) => err && next());
+});
+app.use(notFound);
+app.use(errorHandler);
+module.exports = app;
