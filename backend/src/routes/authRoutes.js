@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/authController');
+const { protect, authorize } = require('../middlewares/authMiddleware');
+const validate = require('../middlewares/validate');
+const v = require('../validators/authValidators');
+router.post('/register', protect, authorize('Admin'), v.register, validate, ctrl.register);
+router.post('/login', v.login, validate, ctrl.login);
+router.post('/logout', protect, ctrl.logout);
+router.get('/me', protect, ctrl.me);
+module.exports = router;

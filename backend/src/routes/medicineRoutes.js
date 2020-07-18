@@ -1,0 +1,13 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/medicineController');
+const upload = require('../middlewares/upload');
+const { protect, authorize } = require('../middlewares/authMiddleware');
+const validate = require('../middlewares/validate');
+const v = require('../validators/medicineValidators');
+router.use(protect);
+router.get('/', ctrl.listMedicines);
+router.post('/', authorize('Admin', 'Inventory Manager', 'Pharmacist'), upload.single('image'), v.create, validate, ctrl.createMedicine);
+router.get('/:id', ctrl.getMedicine);
+router.put('/:id', authorize('Admin', 'Inventory Manager', 'Pharmacist'), upload.single('image'), ctrl.updateMedicine);
+router.delete('/:id', authorize('Admin', 'Inventory Manager'), ctrl.deleteMedicine);
+module.exports = router;

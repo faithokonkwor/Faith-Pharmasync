@@ -1,0 +1,10 @@
+const router = require('express').Router();
+const ctrl = require('../controllers/saleController');
+const { protect, authorize } = require('../middlewares/authMiddleware');
+const validate = require('../middlewares/validate');
+const v = require('../validators/saleValidators');
+router.use(protect);
+router.post('/', authorize('Admin', 'Pharmacist', 'Cashier'), v.create, validate, ctrl.create);
+router.get('/', ctrl.history);
+router.get('/daily', ctrl.daily);
+module.exports = router;
